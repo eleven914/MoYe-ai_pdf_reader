@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>墨页 · AI PDF 阅读器</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/katex.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+    <link rel="stylesheet" href="/shortcuts.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="brand" title="返回首页">
+        <img src="logo.svg" width="33" alt="" /><b class="brand">墨页</b
+        ><span class="brand-tag">AI PDF</span>
+      </button>
+      <i class="divider"></i>
+      <button id="goHome" class="active" title="首页"><i data-i="House"></i><span>首页</span></button>
+      <div id="tabs" aria-label="打开的文档"></div>
+      <label id="tabPicker" title="切换文档" hidden
+        ><i data-i="ChevronDown"></i
+        ><select aria-label="切换文档"></select
+      ></label>
+      <span id="title" hidden></span>
+      <input hidden multiple type="file" id="file" accept=".pdf,application/pdf" />
+      <button class="open" id="newTab" title="打开本地 PDF (Ctrl+O)"><i data-i="Plus"></i></button>
+      <div class="headSpace"></div>
+      <button id="quickSettings" data-quick-settings title="快捷操作">
+        <i data-i="Zap"></i><span>快捷操作</span>
+      </button>
+      <button id="usageBtn" title="用量与额度">
+        <i data-i="ChartNoAxesColumn"></i><span>用量与额度</span>
+      </button>
+      <button id="settings" title="模型设置"><i data-i="Settings2"></i><span>模型管理</span></button>
+      <button id="toggleAI" hidden class="active" title="显示或隐藏助手">
+        <i data-i="PanelRight"></i>
+      </button>
+    </header>
+    <section id="home">
+      <div class="desk">
+        <div id="opener">
+          <div class="intro">
+            <div class="kicker"><i data-i="Sparkles"></i> 智能阅读空间</div>
+            <h1>打开论文，读懂每一页</h1>
+            <p>拖入一份或多份 PDF，划选文字、框选图片，随时提问。</p>
+            <div class="heroActions">
+              <button class="open primary" id="openHome"><i data-i="FolderOpen"></i>打开 PDF</button>
+              <button id="demo" hidden><i data-i="BookOpen"></i>试读示例文档</button>
+            </div>
+          </div>
+          <img src="/cover.svg" alt="" />
+        </div>
+        <div class="columns">
+          <section class="library">
+            <div class="rowtitle">
+              <h2>最近阅读</h2>
+              <span id="docCount"></span>
+              <label class="searchbox" hidden
+                ><i data-i="Search"></i
+                ><input type="search" id="filter" placeholder="搜索文件名" aria-label="搜索文件名"
+              /></label>
+            </div>
+            <div id="recent"></div>
+            <p id="localData">
+              <i data-i="ShieldCheck"></i>历史对话保存在本机此浏览器中，可重新选择同一份 PDF 找回。
+            </p>
+          </section>
+          <div class="preferences">
+            <section class="homeCard">
+              <div class="rowtitle">
+                <h2>阅读设置</h2>
+                <button id="manageBtn" class="link">管理模型<i data-i="ChevronRight"></i></button>
+              </div>
+              <label class="field" for="defaultModel">新文档默认模型</label>
+              <select id="defaultModel" aria-label="新文档默认模型"></select>
+              <label class="switchRow"
+                >首次打开时自动分析全文<input class="switch" id="autoAnalyze" type="checkbox" role="switch"
+              /></label>
+              <p id="autoNote"></p>
+              <label class="switchRow" id="scanRow" hidden
+                >无文字的页面以图片发送<input class="switch" id="scanMode" type="checkbox" role="switch"
+              /></label>
+              <div class="cacheBox">
+                <label class="switchRow"
+                  >缓存最近的 PDF<input class="switch" id="cacheMode" type="checkbox" role="switch" checked
+                /></label>
+                <p id="cacheNote">最多 12 份，共 256 MB。加密 PDF 不缓存。</p>
+              </div>
+            </section>
+            <section class="homeCard">
+              <div class="rowtitle">
+                <h2>本月用量</h2>
+                <button class="link" id="viewUsage">查看额度<i data-i="ChevronRight"></i></button>
+              </div>
+              <div class="homeStats">
+                <div><strong id="monthCalls">0</strong>次请求</div>
+                <div><strong id="monthTokens">—</strong>Tokens</div>
+              </div>
+              <p id="monthNote">本机记录的模型调用</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+    <main hidden>
+      <section id="reader">
+        <nav class="tools">
+          <div>
+            <button id="toggleThumbs" class="active" title="页面缩略图"><i data-i="PanelLeft"></i></button>
+            <button id="find" title="文内查找 (Ctrl+F)"><i data-i="Search"></i></button>
+          </div>
+          <div class="controls">
+            <button id="prev" title="上一页"><i data-i="ChevronUp"></i></button>
+            <input id="page" inputmode="numeric" value="1" aria-label="跳转到页码" /><span class="muted"
+              >/</span
+            ><span id="pages">–</span>
+            <button id="next" title="下一页"><i data-i="ChevronDown"></i></button>
+            <i class="divider"></i>
+            <button id="minus" title="缩小"><i data-i="Minus"></i></button>
+            <button id="zoom" title="切换 100% 与适应宽度">100%</button>
+            <button id="plus" title="放大"><i data-i="Plus"></i></button>
+            <button id="fit" title="适应宽度"><i data-i="Scan"></i></button>
+          </div>
+          <div>
+            <button id="ocr" title="框选图片提问（公式、图表、扫描页）">
+              <i data-i="ScanText"></i><span>框选</span>
+            </button>
+            <button id="full" title="全屏阅读"><i data-i="Maximize"></i></button>
+          </div>
+        </nav>
+        <div id="finder" hidden>
+          <input placeholder="搜索文档" aria-label="搜索文档" /><span></span
+          ><button title="上一处"><i data-i="ChevronUp"></i></button
+          ><button title="下一处"><i data-i="ChevronDown"></i></button
+          ><button title="关闭查找"><i data-i="X"></i></button>
+        </div>
+        <div class="book">
+          <aside id="thumbs" aria-label="缩略图"></aside>
+          <div id="scroll" tabindex="0">
+            <div id="paper"></div>
+            <div id="empty" hidden>
+              <i data-i="FilePlus2"></i>
+              <h2>打开一份 PDF 开始阅读</h2>
+              <p>也可以将文件拖到这里</p>
+              <button class="open primary">选择 PDF</button>
+            </div>
+          </div>
+        </div>
+        <div id="menu" hidden>
+          <button class="primary" data-action="ask"><i data-i="Sparkles"></i>提问</button
+          ><button data-action="explain"><i data-i="Lightbulb"></i>解释</button
+          ><button data-action="translate"><i data-i="Languages"></i>翻译</button
+          ><button data-action="copy" title="复制原文"><i data-i="Copy"></i></button>
+          <button data-quick-settings title="编辑快捷操作"><i data-i="SlidersHorizontal"></i></button>
+        </div>
+      </section>
+      <div id="resize" title="拖动调节宽度"></div>
+      <section id="ai">
+        <div class="aihead">
+          <i data-i="Sparkles"></i><b>阅读助手</b
+          ><button id="model" title="切换当前文档的模型">
+            <span></span><strong>本地模型</strong><i data-i="ChevronDown"></i></button
+          ><button id="clear" title="清空当前文档对话"><i data-i="Trash2"></i></button
+          ><button id="closeAI" title="收起助手"><i data-i="X"></i></button>
+        </div>
+        <div id="thread" aria-live="polite">
+          <div id="welcome">
+            <svg class="hero" aria-hidden="true" viewBox="0 0 210 138" fill="none">
+              <defs>
+                <linearGradient id="cover" x1=".2" x2=".9" y2="1">
+                  <stop stop-color="#c4b9ff" />
+                  <stop offset="1" stop-color="#7661ed" />
+                </linearGradient>
+                <linearGradient id="sheet" x1=".3" x2=".6" y2="1">
+                  <stop stop-color="#fff" />
+                  <stop offset="1" stop-color="#ebe9ff" />
+                </linearGradient>
+                <linearGradient id="star" x2=".7" y2="1">
+                  <stop stop-color="#b9a7ff" />
+                  <stop offset="1" stop-color="#6146ea" />
+                </linearGradient>
+                <radialGradient id="glow">
+                  <stop stop-color="#d3c8ff" stop-opacity=".72" />
+                  <stop offset="1" stop-color="#f3f0ff" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="105" cy="74" rx="102" ry="64" fill="url(#glow)" />
+              <g transform="rotate(-14 98 72)">
+                <rect x="60" y="31" width="66" height="82" rx="10" fill="url(#cover)" />
+                <path d="M71 34v76" stroke="white" stroke-opacity=".5" stroke-width="2" />
+              </g>
+              <g transform="rotate(10 106 71)">
+                <rect x="79" y="29" width="65" height="84" rx="9" fill="#a194ef" opacity=".42" />
+                <rect x="79" y="25" width="65" height="84" rx="9" fill="url(#sheet)" stroke="#d2cbff" />
+                <path
+                  d="M92 43h20M92 56h39M92 66h33M92 76h25M92 86h13"
+                  stroke="#c5bdfa"
+                  stroke-width="4.5"
+                  stroke-linecap="round"
+                />
+              </g>
+              <path
+                d="M139 58q4 24 26 27-22 4-26 28-4-24-26-28 22-3 26-27Z"
+                fill="url(#star)"
+                stroke="#f9f8ff"
+                stroke-width="2"
+              />
+              <path
+                d="M155 23q1 10 11 11-10 1-11 11-2-10-11-11 9-1 11-11M43 62q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8"
+                fill="#a08dff"
+              />
+              <circle cx="64" cy="26" r="3.4" fill="#c1b0ff" />
+              <circle cx="170" cy="64" r="3" fill="#d6cbff" />
+            </svg>
+            <h2>选中原文，随时提问</h2>
+            <p>在 PDF 中划选文字，让 AI 帮你读懂细节</p>
+            <div id="prompts">
+              <button data-action="summary">
+                <i data-i="ListChecks"></i><span>总结本页要点</span><i data-i="ArrowUpRight"></i>
+              </button>
+              <button data-action="explain">
+                <i data-i="Lightbulb"></i><span>解释核心概念</span><i data-i="ArrowUpRight"></i>
+              </button>
+              <button data-action="translate">
+                <i data-i="Languages"></i><span>翻译本页内容</span><i data-i="ArrowUpRight"></i>
+              </button>
+            </div>
+          </div>
+          <div id="chat"></div>
+        </div>
+        <footer>
+          <div id="composer">
+            <div id="quote" hidden>
+              <div>
+                <button id="jump"><i data-i="Quote"></i><span></span></button
+                ><button id="editShortcuts" data-quick-settings title="编辑快捷操作">
+                  <i data-i="SlidersHorizontal"></i>快捷操作</button
+                ><button title="移除引用" id="unquote"><i data-i="X"></i></button>
+              </div>
+              <section id="fileList" aria-label="已添加附件" hidden></section>
+              <button type="button" id="preview" hidden title="点击放大图片">
+                <img alt="图片预览" /></button
+              ><button type="button" hidden id="visionTip">本地模型不支持图片，点击设置视觉模型</button
+              ><textarea aria-label="已选原文，可校对" rows="2"></textarea>
+            </div>
+            <div id="imageActions" role="group" aria-label="快捷操作" hidden>
+              <button type="button" class="primary" data-action="ask"><i data-i="Sparkles"></i>提问</button>
+              <button type="button" data-action="explain"><i data-i="Lightbulb"></i>解释</button>
+              <button type="button" data-action="translate"><i data-i="Languages"></i>翻译</button>
+            </div>
+            <textarea
+              id="question"
+              rows="2"
+              placeholder="针对当前页提问…"
+              aria-label="输入问题"
+              maxlength="2000"
+            ></textarea>
+            <div class="actions">
+              <input
+                id="attachmentInput"
+                multiple
+                type="file"
+                hidden
+                accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.pdf,.docx,text/*,.txt,.md,.csv,.json,.tex,.bib,.py,.js,.ts,.cpp,.java,.sql,.yaml,.log,.xml,.yml,.r,.go,.rs,.sh,.c,.tsv"
+              />
+              <button id="attach" title="上传文件或图片（也可粘贴图片或拖入文件）">
+                <i data-i="Paperclip"></i>
+              </button>
+              <button id="scope" aria-controls="imageActions" aria-expanded="false">
+                <i data-i="FileText"></i><span>当前页</span><i data-i="ChevronUp"></i></button
+              ><button id="analyze" title="分析全文">
+                <i data-i="BookOpenText"></i><span>分析全文</span></button
+              ><button id="send" class="primary" title="发送 (Enter)"><i data-i="ArrowUp"></i></button>
+            </div>
+          </div>
+          <div id="privacy"><i data-i="ShieldCheck"></i><span>本地 AI · 文档和对话留在这台电脑</span></div>
+        </footer>
+      </section>
+    </main>
+    <dialog id="shortcutDialog" aria-labelledby="shortcutTitle">
+      <h2 id="shortcutTitle">
+        <span><i data-i="Zap"></i>快捷操作</span>
+        <button data-close title="关闭快捷操作"><i data-i="X"></i></button>
+      </h2>
+      <p>点击快捷按钮时，墨页会把提示词和选中的文字、截图或当前页一起发给模型。</p>
+      <div class="shortcutBody">
+        <div class="shortcutNav">
+          <div id="shortcutList" role="group" aria-label="选择操作"></div>
+          <button id="addShortcut"><i data-i="Plus"></i>新增操作</button>
+        </div>
+        <div class="shortcutEditor">
+          <div class="shortcutHeading">
+            <strong id="shortcutNameTitle"></strong>
+            <button id="restoreShortcut" class="link"><i data-i="RotateCcw"></i>恢复默认</button>
+            <button id="removeShortcut"><i data-i="Trash2"></i>删除</button>
+          </div>
+          <div id="shortcutCustom">
+            <input
+              id="shortcutName"
+              placeholder="输入按钮名称，如「举例」"
+              aria-label="按钮名称"
+              autocomplete="off"
+            />
+            <button id="exampleShortcut" class="link"><i data-i="Lightbulb"></i>填入「举例」示例</button>
+          </div>
+          <div class="promptHeading">
+            <label for="shortcutPrompt">发送的提示词</label>
+            <label class="splitToggle"><input id="separatePrompts" type="checkbox" />按内容分别设置</label>
+          </div>
+          <div id="promptContexts" role="group" aria-label="内容类型" hidden>
+            <button data-context="text">选中文字</button>
+            <button data-context="image">框选截图</button>
+            <button data-context="page">当前页</button>
+          </div>
+          <textarea
+            rows="5"
+            id="shortcutPrompt"
+            placeholder="写下希望模型完成的任务，无需粘贴原文。"
+            aria-describedby="shortcutHint"
+          ></textarea>
+          <p id="shortcutHint"></p>
+        </div>
+      </div>
+      <p id="shortcutError" role="alert" hidden></p>
+      <div class="shortcutFooter">
+        <span>保存后对所有 PDF 生效</span>
+        <button data-close class="outline">取消</button>
+        <button id="saveShortcuts" class="primary">保存</button>
+      </div>
+    </dialog>
+    <dialog id="largeImage" aria-label="查看图片">
+      <button title="关闭图片">关闭</button><img alt="框选原图" />
+    </dialog>
+    <dialog id="manage" class="wide">
+      <h2>
+        <span id="manageTitle">模型与接口</span><button data-close title="关闭"><i data-i="X"></i></button>
+      </h2>
+      <p id="manageHelp"></p>
+      <div id="modelList"></div>
+      <button class="primary" id="addApi"><i data-i="Plus"></i>添加 API 模型</button>
+      <p class="footnote">
+        本地 Agent 通过本机 Codex 登录调用在线模型。墨页仅允许阅读问答，禁止调用命令和文件工具。
+      </p>
+    </dialog>
+    <dialog id="usage" class="wide">
+      <h2>
+        用量与额度<button data-close title="关闭"><i data-i="X"></i></button>
+      </h2>
+      <div class="rowtitle usageHead">
+        <h3>墨页用量</h3>
+        <select id="period" aria-label="统计周期">
+          <option value="day">今天</option>
+          <option value="month" selected>本月</option>
+          <option value="all">全部</option>
+        </select>
+      </div>
+      <div id="totals"></div>
+      <div id="usageRows"></div>
+      <p id="usageHelp"></p>
+      <div class="rowtitle usageHead">
+        <h3>剩余额度</h3>
+        <button class="link" id="refreshQuota"><i data-i="RefreshCw"></i>刷新全部</button>
+      </div>
+      <div id="quotas"></div>
+      <p class="footnote">
+        额度由各服务商或本机 Codex 返回。刷新余额只向所配接口发起查询，不发送 PDF 或聊天内容。
+      </p>
+    </dialog>
+    <dialog id="config">
+      <form>
+        <h2>
+          <span id="configTitle">模型设置</span
+          ><button type="button" class="dismiss" data-close title="关闭"><i data-i="X"></i></button>
+        </h2>
+        <label
+          >回答方式<select id="provider">
+            <option value="local">本地 · Qwen3 1.7B</option>
+            <option value="codex">本地 Agent · Codex</option>
+            <option value="api">自定义 · OpenAI 兼容接口</option>
+          </select></label
+        >
+        <p id="localTip">本机运行，无需密钥。第一次回答需要加载模型，闲置后自动释放内存。</p>
+        <div id="codexOptions" hidden>
+          <p>使用本机 Codex 的登录状态。原文、所选图片和近期对话会发送至在线模型，并消耗账号额度。</p>
+          <button type="button" class="outline" id="checkAgent">
+            <i data-i="Plug"></i>检查连接并读取模型
+          </button>
+          <p id="agentStatus" role="status"></p>
+          <label
+            >Codex 模型<select id="codexModel">
+              <option value="">跟随 Codex 默认模型</option>
+            </select></label
+          >
+        </div>
+        <div id="remote" hidden>
+          <label id="reuseRow" hidden>复制已保存的接口与密钥<select id="reuseProfile"></select></label>
+          <label>显示名称（可选）<input id="nickname" maxlength="60" placeholder="例如 论文精读" /></label>
+          <label
+            >接口地址（按服务商要求填写 /v1）<input
+              type="url"
+              id="endpoint"
+              placeholder="https://api.example.com/v1"
+          /></label>
+          <label
+            >API 密钥（可选）<input id="secret" type="password" autocomplete="off" spellcheck="false"
+          /></label>
+          <div class="lookupHead">
+            <label for="modelName">模型名称</label
+            ><button type="button" class="link" id="lookup"><i data-i="RefreshCw"></i>获取模型列表</button>
+          </div>
+          <input id="modelName" maxlength="180" placeholder="服务商提供的模型 ID" />
+          <select id="discovered" aria-label="服务商模型列表" hidden></select>
+          <p id="lookupStatus" hidden role="status"></p>
+          <label class="remember-row"
+            ><input type="checkbox" id="remember" checked />在此浏览器保存接口、模型和密钥</label
+          >
+          <p id="rememberTip"></p>
+          <details id="balanceFields">
+            <summary>自定义余额查询（可选）</summary>
+            <p>
+              DeepSeek 和 OpenRouter 官方接口自动识别。其他服务可填写同一站点的 GET 路径，使用此 API
+              密钥查询。
+            </p>
+            <label>余额路径<input id="balancePath" maxlength="256" placeholder="/user/balance" /></label>
+            <div class="twoFields">
+              <label
+                >JSON 数值字段<input id="balanceField" maxlength="128" placeholder="data.balance"
+              /></label>
+              <label>单位<input id="balanceUnit" maxlength="10" placeholder="元" /></label>
+            </div>
+          </details>
+          <p>框选需使用支持图片的模型。提问时将发送框选图片、选中文字或当前页文字，以及问题和最近对话。</p>
+        </div>
+        <label class="remember-row" id="defaultRow"
+          ><input type="checkbox" id="makeDefault" />设为新文档的默认模型</label
+        >
+        <p id="configError" role="alert" hidden></p>
+        <button class="primary" id="applyConfig">应用设置</button>
+        <button type="button" id="forget" hidden>删除已保存的接口和密钥</button>
+      </form>
+    </dialog>
+    <dialog id="password">
+      <form>
+        <h2>此 PDF 需要密码</h2>
+        <input type="password" autocomplete="off" required aria-label="文档密码" />
+        <p></p>
+        <button class="primary">解锁</button>
+      </form>
+    </dialog>
+    <div id="drop" hidden>松开以打开 PDF</div>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

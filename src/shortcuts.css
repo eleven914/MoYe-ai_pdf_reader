@@ -1,0 +1,279 @@
+/* Selection toolbar and the shortcut strip above the question. */
+#menu {
+  width: max-content;
+  flex-wrap: wrap;
+  max-height: 111px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#menu button {
+  max-width: 100%;
+}
+:is(#menu, #imageActions, #shortcutList) {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+:is(#menu, #imageActions, #shortcutList)::-webkit-scrollbar {
+  width: 6px;
+  height: 5px;
+}
+:is(#menu, #imageActions, #shortcutList)::-webkit-scrollbar-thumb {
+  background: #c8c6df;
+  border-radius: 6px;
+}
+:is(#menu, #imageActions) {
+  align-content: flex-start;
+  scroll-padding-top: 4px;
+  scroll-snap-type: y proximity;
+}
+:is(#menu, #imageActions) button {
+  scroll-snap-align: start;
+}
+@media (max-width: 610px) {
+  #menu {
+    max-height: 105px;
+  }
+}
+@media (max-height: 670px) {
+  #imageActions {
+    max-height: 73px;
+  }
+}
+#scope {
+  height: auto;
+  flex-shrink: 1;
+}
+#scope:hover {
+  color: var(--accent);
+  background: var(--wash);
+}
+#scope svg:last-child {
+  width: 13px;
+  height: 13px;
+}
+#scope[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+#jump {
+  flex-shrink: 1;
+  margin-right: auto;
+}
+#jump span,
+#shortcutList span,
+[data-custom] span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#menu [data-custom] span,
+#imageActions [data-custom] span {
+  max-width: 8em;
+}
+#quote #editShortcuts {
+  margin-right: 5px;
+  gap: 4px;
+}
+#shortcutDialog {
+  width: min(692px, 94vw);
+  padding: 23px 26px 21px;
+}
+#shortcutDialog p {
+  margin-top: 7px;
+  line-height: 1.65;
+}
+#shortcutTitle span,
+.shortcutHeading,
+.promptHeading,
+#shortcutDialog .splitToggle,
+#promptContexts,
+.shortcutFooter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#shortcutTitle span svg {
+  color: var(--accent);
+  fill: var(--wash);
+  width: 21px;
+  height: 21px;
+}
+.shortcutBody {
+  margin: 19px 0;
+  display: grid;
+  grid-template-columns: 164px minmax(0, 1fr);
+  gap: 22px;
+  min-height: 290px;
+}
+.shortcutNav {
+  padding-right: 16px;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+#shortcutList {
+  max-height: min(40dvh, 270px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  margin: -3px;
+}
+#shortcutList button,
+#addShortcut {
+  width: 100%;
+  height: 38px;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 0 11px;
+  font-size: 13.5px;
+}
+#shortcutList button + button {
+  margin-top: 4px;
+}
+#shortcutList button.active {
+  font-weight: 600;
+}
+#addShortcut {
+  margin-top: 12px;
+  color: var(--accent);
+  border: 1px dashed #c6c1ee;
+}
+#shortcutDialog :is(.shortcutNav, .shortcutHeading) svg {
+  width: 16px;
+  height: 16px;
+}
+.shortcutHeading,
+.promptHeading {
+  justify-content: space-between;
+}
+.shortcutHeading strong {
+  font-size: 15px;
+}
+#removeShortcut {
+  font-size: 13px;
+  color: #ba4350;
+}
+#removeShortcut:hover {
+  background: #fff1f2;
+}
+#shortcutDialog #shortcutName {
+  margin-top: 5px;
+  height: 37px;
+}
+.promptHeading {
+  margin: 16px 0 9px;
+}
+#shortcutDialog label {
+  margin: 0;
+  font-weight: 550;
+}
+#shortcutDialog .splitToggle {
+  cursor: pointer;
+  color: #666c81;
+  font-size: 12.5px;
+  font-weight: 400;
+  gap: 6px;
+}
+#separatePrompts {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+#promptContexts {
+  background: #f3f4fa;
+  padding: 3px;
+  border-radius: 9px;
+  margin-bottom: 9px;
+  gap: 3px;
+}
+#promptContexts button {
+  font-size: 12.5px;
+  height: 29px;
+  flex: 1;
+  padding: 0 2px;
+}
+#promptContexts .active {
+  background: white;
+  box-shadow: 0 1px 4px #28204316;
+}
+#shortcutPrompt {
+  min-height: 108px;
+  max-height: 44dvh;
+  resize: vertical;
+  padding: 11px 12px;
+  border: 1px solid #d9dbea;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+#shortcutPrompt:focus {
+  border-color: #9283eb;
+  box-shadow: 0 0 0 3px #7661ed12;
+}
+#shortcutDialog #shortcutHint,
+.shortcutFooter span {
+  font-size: 12px;
+  color: #757b90;
+}
+#shortcutDialog #shortcutError {
+  overflow-wrap: anywhere;
+  color: #b3323d;
+  margin: 0 0 14px;
+}
+.shortcutFooter {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+}
+.shortcutFooter span {
+  margin-right: auto;
+}
+#shortcutDialog .shortcutFooter button {
+  margin: 0;
+  width: 82px;
+  height: 36px;
+}
+@media (max-width: 620px) {
+  #shortcutDialog {
+    padding: 16px;
+  }
+  .shortcutBody {
+    display: block;
+    margin: 14px 0;
+  }
+  .shortcutNav {
+    border: none;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0 10px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 10px;
+  }
+  #shortcutList {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex: 1;
+  }
+  #shortcutList button,
+  #addShortcut {
+    padding: 0 8px;
+    width: auto;
+    height: 35px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  #shortcutList button + button,
+  #addShortcut {
+    margin: 0;
+  }
+  #shortcutList span {
+    max-width: 7em;
+  }
+  #shortcutDialog .shortcutFooter button {
+    width: 64px;
+  }
+  #shortcutPrompt {
+    height: 121px;
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "ai-pdf",
+  "version": "2.0.0",
+  "description": "墨页 · 本地 AI PDF 阅读器",
+  "private": true,
+  "scripts": {
+    "test": "node verify.mjs",
+    "test:analysis": "node verify.mjs analysis",
+    "test:workspace": "node verify.mjs workspace",
+    "test:math": "node verify.mjs math",
+    "test:profile": "node verify.mjs profile",
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "test:image": "node verify.mjs image",
+    "test:shortcuts": "node verify.mjs shortcuts",
+    "test:attachments": "node verify.mjs attachments"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "dompurify": "^3.5.1",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.2",
+    "katex": "^0.19.1",
+    "lucide": "^0.562.0",
+    "marked": "^18.4.2",
+    "node-llama-cpp": "^3.22.4",
+    "pdfjs-dist": "^5.7.284",
+    "playwright-core": "^1.66.1"
+  }
+}
