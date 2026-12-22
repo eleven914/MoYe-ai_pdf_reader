@@ -153,9 +153,12 @@ try {
   await loc('.tabSelect').first().click();
   assert.equal(await p.inputValue('#page'), '2');
   assert.equal(await p.inputValue('#question'), 'alpha draft');
-  await ask('follow up');
+  assert.equal(await p.inputValue('#contextMode'), 'smart');
+  await ask('第 8 页讲了什么？');
   await reply(1);
-  assert.ok(calls.at(-1).params.messages.some((x) => x.role === 'assistant' && x.content.includes('ALP')));
+  assert.match(calls.at(-1).content, /结论 ALP/);
+  assert.match(calls.at(-1).content, /ALP-PAGE-8/);
+  assert.doesNotMatch(calls.at(-1).content, /BET-PAGE/);
   await p.screenshot({ path: 'previews/workspace.png' });
   await loc('.tabClose').first().click();
   assert.equal(await p.inputValue('#question'), 'beta draft');
@@ -180,6 +183,8 @@ try {
   await reply(2);
   assert.equal(calls.at(-1).auth, 'Bearer other-key');
   assert.equal(calls.at(-1).params.messages.length, 2);
+  assert.match(calls.at(-1).content, /结论 ALP/);
+  assert.doesNotMatch(calls.at(-1).content, /BET-PAGE/);
   await click('#goHome');
   await p.waitForFunction(() => document.querySelectorAll('.recentRow').length === 2);
   await p.screenshot({ path: 'previews/library.png' });

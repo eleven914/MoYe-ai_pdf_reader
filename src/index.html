@@ -276,7 +276,11 @@
               ><button id="send" class="primary" title="发送 (Enter)"><i data-i="ArrowUp"></i></button>
             </div>
           </div>
-          <div id="privacy"><i data-i="ShieldCheck"></i><span>本地 AI · 文档和对话留在这台电脑</span></div>
+          <div id="privacy"><select id="contextMode" aria-label="提问范围" title="智能全文会附加导读和相关页原文。完整全文每次发送全部可提取文字，消耗更多额度。独立附件仅发送附件和近期对话。">
+            <option value="smart">智能全文</option>
+            <option value="page">当前页 / 选区</option>
+            <option value="full">完整全文</option>
+          </select><i data-i="ShieldCheck"></i><span>本地 AI · 文档和对话留在这台电脑</span></div>
         </footer>
       </section>
     </main>

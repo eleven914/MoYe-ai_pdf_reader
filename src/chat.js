@@ -1,3 +1,4 @@
+import { context } from './retrieval.js';
 import { initAttachments, bundle, filesOf, hasImage, packFiles, drawFiles } from './attachment.js';
 import { markdown } from './answer.js';
 import { viewer } from './viewer.js';
@@ -38,6 +39,14 @@ $('#preview').onclick = () => {
 };
 $('#largeImage button').onclick = () => $('#largeImage').close();
 $('#largeImage').onclose = () => $('#largeImage img').removeAttribute('src');
+const modePicker = $('#contextMode');
+const storedMode = localStorage.getItem('moye-context');
+// Full-document sharing is opt-in for each session.
+modePicker.value = storedMode === 'page' ? 'page' : 'smart';
+modePicker.onchange = () => {
+  localStorage.setItem('moye-context', modePicker.value === 'page' ? 'page' : 'smart');
+  scope();
+};
 function scope() {
   $('#visionTip').hidden = !hasImage(selected) || active?.profile.kind !== 'local';
   if (selected?.files) {
@@ -58,7 +67,7 @@ function scope() {
   $('#scope span').textContent = selected
     ? '选中原文 · ' + selected.text.length + ' 字符'
     : '当前页 · 第 ' + viewer.page + ' 页';
-  question.placeholder = selected ? '针对选中内容提问…' : '针对当前页提问，或粘贴图片…';
+  question.placeholder = selected ? '针对选中内容提问…' : modePicker.value === 'page' ? '针对当前页提问，或粘贴图片…' : '向整份 PDF 提问，或粘贴图片…';
 }
 document.addEventListener('pagechange', scope);
 function quote(source, index = 0) {
@@ -160,7 +169,7 @@ export function updateProfile() {
   $('#model').classList.toggle('remote', p.kind !== 'local');
   $('#privacy span').textContent =
     p.kind === 'api'
-      ? '提问时发送引用图片或文字及近期对话至所选接口'
+      ? '原文、导读与近期对话发送至所选接口'
       : p.kind === 'codex'
         ? 'Codex · 通过本地 Agent 在线处理，消耗账号额度'
         : '本地 AI · 文档和对话留在这台电脑';
@@ -272,9 +281,9 @@ function render(tab, t, pending = false) {
   function finish() {
     if (t.answer) {
       markdown(reply, t.answer);
-      if (t.analysis) jumpLinks(tab, reply);
+      if (t.analysis || t.coverage) jumpLinks(tab, reply);
     } else reply.textContent = '';
-    if (t.coverage) reply.append(el('div', 'coverage', t.coverage));
+    if (t.coverage) (t.analysis ? reply : answer).append(el('div', 'coverage', t.coverage));
     if (t.analysis && t.answer)
       reply.append(el('div', 'guideTip', '导读由 AI 生成，关键结论和页码请对照原文核实。'));
     if (t.error) reply.append(el('p', 'muted', t.error));
@@ -300,12 +309,9 @@ function historyFor(tab, p, repeat) {
       (t.modelId ? t.modelId === p.id && t.modelKey === p.model : t.model === p.model) &&
       t.provider === providerId(p),
   );
-  const guide = list.findLast((t) => t.analysis);
-  const history = list.slice(-3);
-  if (guide && !history.includes(guide)) history.splice(0, 1, guide);
-  return history.map((t) => ({
+  return list.filter(t => !t.analysis).slice(-3).map((t) => ({
     question: t.question.slice(0, 500),
-    answer: t.answer.slice(0, t.analysis ? 3200 : 1050),
+    answer: t.answer.slice(0, 1050),
   }));
 }
 function task(tab, options) {
@@ -327,6 +333,9 @@ async function perform(
   ctrl,
   { q, source, repeat, quick = false, analysis = false, automatic = false },
 ) {
+  const mode = modePicker.value;
+  const prior = repeat ? tab.turns.slice(0, tab.turns.indexOf(repeat)) : tab.turns;
+  const guide = prior.findLast(t => t.analysis && !t.error && t.answer);
   const p = tab.profile,
     signal = ctrl.signal;
   let turn,
@@ -380,7 +389,7 @@ async function perform(
     if (analysis) {
       source = { page: 1, text: '', scope: '全文 · ' + tab.doc.numPages + ' 页', selected: false };
     } else {
-      source = source ? { ...source } : await viewer.source();
+      source = source ? { ...source } : await viewer.source(mode !== 'page');
       signal.throwIfAborted();
       if ((source.image || source.region) && p.kind === 'local')
         throw Error('本地 Qwen3 仅支持文字，请先选择支持图片的模型。');
@@ -389,7 +398,7 @@ async function perform(
         (source.region ? await viewer.capture(source.page, source.region, tab.doc) : undefined);
       text = source.text;
       if (source.files) ({ image, text } = packFiles(source.files));
-      if (!image && !text.trim()) throw Error('引用为空，请重新划选或移除引用');
+      if (!image && !text.trim() && (mode === 'page' || source.attachment)) throw Error('引用为空，请重新划选或移除引用');
       if (!source.files && source.text.length > 30000)
         throw Error('内容较长，请划选其中一段或使用全文分析。');
       history = historyFor(tab, p, repeat);
@@ -420,7 +429,13 @@ async function perform(
       bottom();
     } else if (!analysis && !repeat && !quick && tab.draft?.trim() === q) tab.draft = '';
     if (analysis) await analyze(tab, p, signal, turn, progress, delta);
-    else
+    else {
+      text = await context({
+        doc: tab.doc, extract: viewer.pageText, signal, mode, turn, guide,
+        previous: history.at(-1)?.question || '', text, local: p.kind === 'local', progress,
+      });
+      signal.throwIfAborted();
+      progress('正在请求模型…');
       await generate(
         p,
         { question: q, text, image, scope: turn.scope, history },
@@ -428,6 +443,7 @@ async function perform(
         delta,
         consumeAttachment,
       );
+    }
   } catch (e) {
     const message = signal.aborted
       ? analysis

@@ -650,6 +650,17 @@ textarea {
   resize: vertical;
   min-height: 38px;
 }
+#contextMode {
+  flex-shrink: 0;
+  width: auto;
+  font-size: 12px;
+  color: #594acb;
+  background: #f5f4ff;
+  border: 1px solid #ddd9fa;
+  border-radius: 7px;
+  padding: 4px;
+  cursor: pointer;
+}
 #privacy {
   justify-content: center;
   gap: 5px;

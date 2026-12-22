@@ -1,5 +1,6 @@
 import { post } from './ui.js';
 import { partition } from './partition.js';
+import { readPage } from './retrieval.js';
 import { viewer } from './viewer.js';
 import { generate } from './generate.js';
 import { useScans } from './models.js';
@@ -49,7 +50,7 @@ export async function analyze(tab, profile, signal, turn, progress, onDelta) {
   for (let n = 1; n <= pages; n++) {
     signal.throwIfAborted();
     if (n === 1 || n % 5 === 0 || n === pages) progress('正在读取第 ' + n + ' / ' + pages + ' 页');
-    const text = await viewer.pageText({ num: n, doc: tab.doc }).catch(() => '');
+    const text = await readPage(tab.doc, n, viewer.pageText).catch(() => '');
     if (text.trim()) {
       const refs = /(?:^|\n)\s*(?:\d+[.)、]?\s*)?(?:references|bibliography|参考文献)\s*\n/i.exec(text);
       if (refs) bibliographies.push(n);

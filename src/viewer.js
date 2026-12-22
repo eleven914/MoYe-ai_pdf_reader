@@ -328,11 +328,11 @@ function rescale(mult) {
   zoom = clamp(zoom * mult, 0.28, 4.5);
   layout();
 }
-async function source() {
+async function source(allowEmpty = false) {
   if (!doc) throw Error('请先打开 PDF');
   const num = current;
   const text = await pageText(records[num - 1]);
-  if (!text.trim()) throw Error('此页没有可提取的文字，请使用「框选」截图提问。');
+  if (!allowEmpty && !text.trim()) throw Error('此页没有可提取的文字，请使用「框选」截图提问。');
   return { text, scope: label(num), page: num, selected: false };
 }
 async function pageText(r) {
