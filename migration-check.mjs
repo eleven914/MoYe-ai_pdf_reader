@@ -89,6 +89,8 @@ try {
   await p.locator('.replytools').nth(39).waitFor();
   assert.equal(await p.locator('.reply').first().innerText(), 'legacy answer 0');
   await ask(40);
+  // Reply controls appear before the final IndexedDB transaction completes.
+  await p.waitForFunction(() => !document.querySelector('#analyze').disabled);
   assert.equal(seen.at(-1).key, 'Bearer migration-test-only');
   await p.reload();
   await ready();
