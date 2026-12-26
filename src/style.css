@@ -301,6 +301,10 @@ nav {
   position: relative;
   flex: none;
 }
+/* PDF.js appends a text measurement canvas to body. Keep it out of the flex layout. */
+.hiddenCanvasElement {
+  display: none;
+}
 .sheet canvas {
   display: block;
   width: 100%;
